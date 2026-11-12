@@ -1,65 +1,30 @@
-"""Generates dark_mode.svg + light_mode.svg: ASCII portrait + live GitHub stats.
-Run locally:  GH_USER=AshwinKirbaa GH_TOKEN=xxxx python update_readme.py
-Runs automatically through .github/workflows/update.yml
-"""
-import os, json, urllib.request
-from datetime import date
+"""Generate the dark and light profile cards used by README.md."""
+import os
 from xml.sax.saxutils import escape
 
 # ============ EDIT THESE ============
 USER     = os.getenv("GH_USER", "AshwinKirbaa")
 NAME     = "ashwin"
-BIRTHDAY = date(2004, 1, 1)          # <- your real birthday, drives the live Uptime
 INFO = [
-    ("OS",                    "Windows 11, Ubuntu, Android"),
-    ("Host",                  "Your College / Company"),
-    ("Kernel",                "Your Major / Role"),
+    ("OS",                    "Windows 11, Ubuntu Server, Android"),
+    ("Education",             "B.E. CSE (2025–2029)"),
+    ("College",               "Sri Shakthi Institute of Engineering"),
+    ("Role",                  "Computer Science Student & Developer"),
     ("IDE",                   "VS Code, IntelliJ IDEA"),
     None,
     ("Languages.Programming", "Python, Java, JavaScript"),
-    ("Languages.Computer",    "HTML, CSS, JSON, SQL"),
+    ("Languages.Computer",    "HTML, CSS, SQL, JSON"),
     ("Languages.Real",        "English, Tamil"),
     None,
-    ("Hobbies.Software",      "Open source, Web dev, AI tools"),
-    ("Hobbies.Hardware",      "PC building, Electronics"),
+    ("Hobbies.Software",      "AI, Web Dev, Automation"),
+    ("Hobbies.Infrastructure", "Linux, Docker, Self-hosting"),
 ]
 CONTACT = [
-    ("Email.Personal", "ashwinkirbaa17@gmail.com"),
-    ("LinkedIn",       "ashwin-kirbaa17"),
-    ("GitHub",         USER),
+    ("Email",    "ashwinkirbaa17@gmail.com"),
+    ("LinkedIn", "ashwin-kirbaa17"),
+    ("GitHub",   USER),
 ]
 # ====================================
-
-TOKEN = os.getenv("GH_TOKEN")
-def gh(path):
-    req = urllib.request.Request("https://api.github.com" + path)
-    req.add_header("Accept", "application/vnd.github+json")
-    if TOKEN: req.add_header("Authorization", f"Bearer {TOKEN}")
-    with urllib.request.urlopen(req, timeout=20) as r: return json.load(r)
-
-def stats():
-    try:
-        u = gh(f"/users/{USER}")
-        repos, page = [], 1
-        while True:
-            c = gh(f"/users/{USER}/repos?per_page=100&page={page}"); repos += c
-            if len(c) < 100: break
-            page += 1
-        return [("Repos", u["public_repos"]),
-                ("Stars", sum(r["stargazers_count"] for r in repos if not r["fork"])),
-                ("Followers", u["followers"]),
-                ("Following", u["following"]),
-                ("Commits", gh(f"/search/commits?q=author:{USER}&per_page=1")["total_count"])]
-    except Exception as e:
-        print("stats fallback:", e)
-        return [(k, "--") for k in ("Repos", "Stars", "Followers", "Following", "Commits")]
-
-def uptime():
-    t = date.today(); y = t.year - BIRTHDAY.year
-    m = t.month - BIRTHDAY.month; d = t.day - BIRTHDAY.day
-    if d < 0: m -= 1; d += 30
-    if m < 0: y -= 1; m += 12
-    return f"{y} years, {m} months, {d} days"
 
 THEMES = {
   "dark":  dict(bg="#0d1117", ascii="#c9d1d9", key="#ffa657", val="#79c0ff", head="#e6edf3", dots="#484f58"),
@@ -76,12 +41,9 @@ def render(theme):
     X0 = ART_W + 20                       # info panel left
     PW = 470                              # info panel width
     W, FS, LH = X0 + PW + 20, 13, 21
-    s = stats()
     rows = [("head", f"{NAME}@{USER}")]
-    rows += [("kv", "OS", INFO[0][1]), ("kv", "Uptime", uptime())] + [("kv", *i) if i else ("gap",) for i in INFO[1:]]
+    rows += [("kv", *i) if i else ("gap",) for i in INFO]
     rows += [("gap",), ("head", "Contact")] + [("kv", *i) for i in CONTACT]
-    rows += [("gap",), ("head", "GitHub Stats")] + [("kv", k, str(v)) for k, v in s]
-    rows += [("gap",), ("note", f"updated {date.today().isoformat()}")]
     H = max(len(art) * ALH + 30, len(rows) * LH + 50)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          f'<rect width="100%" height="100%" rx="10" fill="{c["bg"]}"/>',
@@ -105,8 +67,6 @@ def render(theme):
             vx = X0 + PW - len(v) * FS * 0.602 - 6
             o.append(f'<line x1="{kx:.0f}" x2="{vx:.0f}" y1="{y-2}" y2="{y-2}" stroke="{c["dots"]}" stroke-dasharray="1 4" stroke-linecap="round"/>')
             o.append(f'<text x="{X0+PW}" y="{y}" fill="{c["val"]}" text-anchor="end">{escape(v)}</text>')
-        elif r[0] == "note":
-            o.append(f'<text x="{X0}" y="{y}" fill="{c["dots"]}" font-size="11">{escape(r[1])}</text>')
         y += LH if r[0] != "gap" else LH // 2
     o.append('</g></svg>')
     open(f"{theme}_mode.svg", "w").write("\n".join(o))
