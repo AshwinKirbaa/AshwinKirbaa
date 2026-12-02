@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="./assets/stark-hud.svg" width="100%" alt="Ashwin Kirbaa — software developer and AI builder" />
+<img src="./assets/engineering-hud.svg" width="100%" alt="Ashwin Kirbaa — software developer and AI builder" />
 
 ### Building practical software at the intersection of AI, systems, and full-stack engineering.
 
@@ -102,7 +102,7 @@ status: building, testing, improving
 
 <div align="center">
 
-<img src="./assets/reactor-divider.svg" width="100%" alt="" />
+<img src="./assets/hud-divider.svg" width="100%" alt="" />
 
 ### LET'S BUILD SOMETHING THAT EARNS ITS PLACE.
 
